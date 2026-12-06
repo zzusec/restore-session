@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/zzusec/restore-session/internal/agent"
+	"github.com/zzusec/restore-session/internal/agent/agy"
 	"github.com/zzusec/restore-session/internal/agent/claude"
 	"github.com/zzusec/restore-session/internal/agent/codex"
 	"github.com/zzusec/restore-session/internal/agent/opencode"
@@ -16,6 +17,7 @@ func every() []agent.Agent {
 	return []agent.Agent{
 		codex.New("/tmp/codex"),
 		claude.New("/tmp/claude"),
+		agy.New("/tmp/.gemini/antigravity-cli"),
 		opencode.New("/tmp/data/opencode"),
 		pi.New("/tmp/pi/agent"),
 	}

@@ -32,7 +32,7 @@ func TestInferProjectPrefersHighestWeight(t *testing.T) {
 
 func TestInferProjectExcludesHomeItself(t *testing.T) {
 	weights := map[string]int{
-		"/Users/x":   9,
+		"/Users/x":     9,
 		"/Users/x/ssh": 1,
 	}
 	if got := InferProject(projHome, weights); got != "ssh" {
@@ -89,7 +89,7 @@ func TestInferProjectTieBreaksLexically(t *testing.T) {
 
 func TestInferProjectIgnoresNonHomePaths(t *testing.T) {
 	weights := map[string]int{
-		"/opt/other":   10,
+		"/opt/other":    10,
 		"/Users/x/grok": 1,
 	}
 	if got := InferProject(projHome, weights); got != "grok" {

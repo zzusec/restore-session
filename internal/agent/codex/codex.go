@@ -162,6 +162,7 @@ func (a *Agent) Discover(ctx context.Context) ([]session.Session, error) {
 	names := a.threadNames()
 	var (
 		found    []session.Session
+		byID     = make(map[string]int)
 		failures []error
 	)
 
@@ -188,7 +189,12 @@ func (a *Agent) Discover(ctx context.Context) ([]session.Session, error) {
 				return nil
 			}
 			if s, ok := a.load(path, tree.archived, names); ok {
-				found = append(found, s)
+				if idx, exists := byID[s.ID]; exists {
+					found[idx] = mergeRollout(found[idx], s)
+				} else {
+					byID[s.ID] = len(found)
+					found = append(found, s)
+				}
 			}
 			return nil
 		})
@@ -355,6 +361,29 @@ func (a *Agent) Delete(ctx context.Context, s session.Session) error {
 	// `delete --force` refuses anything that is not a uuid, which is why
 	// session ids are passed rather than names.
 	return a.command(ctx, "delete", s.ID, "--force")
+}
+
+// mergeRollout folds a continuation shard (written once a rollout crosses
+// Codex's file-size threshold) into the session's primary entry so one
+// conversation appears once with its combined byte size.
+func mergeRollout(a, b session.Session) session.Session {
+	base, extra := a, b
+	if (base.CreatedAt.IsZero() && !extra.CreatedAt.IsZero()) ||
+		(!base.CreatedAt.IsZero() && !extra.CreatedAt.IsZero() && extra.CreatedAt.Before(base.CreatedAt)) {
+		base, extra = extra, base
+	}
+	base.Size += extra.Size
+	if extra.UpdatedAt.After(base.UpdatedAt) {
+		base.UpdatedAt = extra.UpdatedAt
+	}
+	if base.Title == "" {
+		base.Title = extra.Title
+	}
+	if base.Project == "" {
+		base.Project = extra.Project
+	}
+	base.Archived = base.Archived && extra.Archived
+	return base
 }
 
 // command runs the Codex CLI against the same tree the listing was read from.

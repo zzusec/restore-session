@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/zzusec/restore-session/internal/agent"
+	"github.com/zzusec/restore-session/internal/agent/agy"
 	"github.com/zzusec/restore-session/internal/agent/claude"
 	"github.com/zzusec/restore-session/internal/agent/codex"
 	"github.com/zzusec/restore-session/internal/i18n"
@@ -34,10 +35,21 @@ func resume(target agent.Agent, s session.Session, print *i18n.Printer) error {
 	}
 
 	env := os.Environ()
-	// Codex locates its sessions through $CODEX_HOME. The listing may have been
-	// read from an overridden home, so resume must point at the same tree.
-	if meta.ID == codex.ID {
+	// Codex and Antigravity locate sessions through environment roots when
+	// their data directories were overridden on the command line.
+	switch meta.ID {
+	case codex.ID:
 		env = append(env, "CODEX_HOME="+meta.Home)
+	case agy.ID:
+		for k, v := range agy.CommandEnv(meta.Home) {
+			env = append(env, k+"="+v)
+		}
+	}
+
+	if s.Cwd != "" {
+		if info, statErr := os.Stat(s.Cwd); statErr == nil && info.IsDir() {
+			_ = os.Chdir(s.Cwd)
+		}
 	}
 
 	fmt.Fprintln(os.Stderr, print.T(i18n.Resuming, i18n.Args{"session_id": s.ID}))
@@ -51,6 +63,8 @@ func resumeCommand(agentID, sessionID string) (binary string, args []string, err
 		return claude.Binary, []string{"--resume", sessionID}, nil
 	case codex.ID:
 		return codex.Binary, []string{"resume", sessionID}, nil
+	case agy.ID:
+		return agy.Binary, []string{"--resume", sessionID}, nil
 	default:
 		label := strings.ReplaceAll(agentID, "_", " ")
 		return "", nil, i18n.Errorf(i18n.CLIResumeUnsupported, i18n.Args{"agent": label})

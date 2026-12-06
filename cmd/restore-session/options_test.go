@@ -40,8 +40,8 @@ func TestParse(t *testing.T) {
 		},
 		{
 			name:  "every home at once",
-			args:  []string{"--codex-home", "/a", "--claude-home", "/b", "--opencode-home", "/c", "--pi-home", "/d"},
-			homes: map[string]string{"codex": "/a", "claude": "/b", "opencode": "/c", "pi": "/d"},
+			args:  []string{"--codex-home", "/a", "--claude-home", "/b", "--agy-home", "/g", "--opencode-home", "/c", "--pi-home", "/d"},
+			homes: map[string]string{"codex": "/a", "claude": "/b", "agy": "/g", "opencode": "/c", "pi": "/d"},
 		},
 		{
 			name:  "a single dash is short form",
@@ -142,7 +142,7 @@ func TestUsageNamesEveryAgent(t *testing.T) {
 
 	for _, want := range []string{
 		buildinfo.Name, "Usage:", "Options:", "-h, --help", "--version",
-		"--codex-home", "--claude-home", "--opencode-home", "--pi-home",
+		"--codex-home", "--claude-home", "--agy-home", "--opencode-home", "--pi-home",
 	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("usage does not mention %q:\n%s", want, text)
@@ -175,7 +175,7 @@ func TestUsageIsTranslated(t *testing.T) {
 func TestRegistryIsComplete(t *testing.T) {
 	t.Parallel()
 
-	if got := strings.Join(ids(), ","); got != "codex,claude,opencode,pi" {
+	if got := strings.Join(ids(), ","); got != "codex,claude,agy,opencode,pi" {
 		t.Errorf("ids() = %s", got)
 	}
 	agents := buildAll(map[string]string{"codex": "/tmp/codex"})
@@ -224,6 +224,10 @@ func TestReady(t *testing.T) {
 		target, _ := build("opencode", map[string]string{"opencode": home})
 		if err := ready(target); !errors.Is(err, agent.ErrUnusableHome) {
 			t.Errorf("ready() = %v, want ErrUnusableHome", err)
+		}
+		agyTarget, _ := build("agy", map[string]string{"agy": home})
+		if err := ready(agyTarget); !errors.Is(err, agent.ErrUnusableHome) {
+			t.Errorf("ready(agy) = %v, want ErrUnusableHome", err)
 		}
 	})
 

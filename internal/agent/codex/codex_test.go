@@ -121,6 +121,28 @@ func TestDiscoverFallsBackToTheFilename(t *testing.T) {
 	}
 }
 
+func TestDiscoverMergesContinuationShards(t *testing.T) {
+	t.Parallel()
+
+	primary := rollout(meta(`"id":"11111111-1111-1111-1111-111111111111","source":"cli"`), said("user_message", "first prompt"))
+	shard := rollout(meta(`"id":"11111111-1111-1111-1111-111111111111","source":"cli"`), said("agent_message", "later turn"))
+	shard.ModTime = primary.ModTime.Add(time.Hour)
+
+	got := only(t, discover(t, fstest.MapFS{
+		activePath: primary,
+		"sessions/2026/08/01/rollout-2026-08-01T10-30-00-11111111-1111-1111-1111-111111111111_22222222-2222-2222-2222-222222222222.jsonl": shard,
+	}))
+	if got.Title != "first prompt" {
+		t.Errorf("Title = %q, want primary prompt", got.Title)
+	}
+	if got.Size != int64(len(primary.Data)+len(shard.Data)) {
+		t.Errorf("Size = %d, want combined shard bytes", got.Size)
+	}
+	if !got.UpdatedAt.Equal(shard.ModTime) {
+		t.Errorf("UpdatedAt = %v, want latest shard ModTime %v", got.UpdatedAt, shard.ModTime)
+	}
+}
+
 // The stamp in the filename is local time, unlike the UTC one inside the file.
 func TestDiscoverReadsTheStartTimeFromTheFilename(t *testing.T) {
 	t.Parallel()

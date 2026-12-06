@@ -7,6 +7,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/zzusec/restore-session/internal/agent"
+	"github.com/zzusec/restore-session/internal/agent/agy"
 	"github.com/zzusec/restore-session/internal/agent/claude"
 	"github.com/zzusec/restore-session/internal/agent/codex"
 	"github.com/zzusec/restore-session/internal/agent/opencode"
@@ -21,7 +22,7 @@ import (
 func TestRealSessionTrees(t *testing.T) {
 	t.Parallel()
 
-	for _, target := range []agent.Agent{codex.New(""), claude.New(""), opencode.New(""), pi.New("")} {
+	for _, target := range []agent.Agent{codex.New(""), claude.New(""), agy.New(""), opencode.New(""), pi.New("")} {
 		meta := target.Meta()
 		t.Run(meta.ID, func(t *testing.T) {
 			t.Parallel()

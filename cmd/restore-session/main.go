@@ -1,5 +1,5 @@
 // Command restore-session browses, resumes and cleans up Codex,
-// Claude Code, OpenCode, and Pi session history.
+// Claude Code, Antigravity, OpenCode, and Pi session history.
 package main
 
 import (

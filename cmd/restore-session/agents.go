@@ -2,6 +2,7 @@ package main
 
 import (
 	"github.com/zzusec/restore-session/internal/agent"
+	"github.com/zzusec/restore-session/internal/agent/agy"
 	"github.com/zzusec/restore-session/internal/agent/claude"
 	"github.com/zzusec/restore-session/internal/agent/codex"
 	"github.com/zzusec/restore-session/internal/agent/opencode"
@@ -26,6 +27,11 @@ var known = []struct {
 		id:       claude.ID,
 		homeHelp: i18n.CLIClaudeHome,
 		build:    func(home string) agent.Agent { return claude.New(home) },
+	},
+	{
+		id:       agy.ID,
+		homeHelp: i18n.CLIAgyHome,
+		build:    func(home string) agent.Agent { return agy.New(home) },
 	},
 	{
 		id:       opencode.ID,

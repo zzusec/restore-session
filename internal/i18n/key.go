@@ -206,6 +206,8 @@ const (
 	SessionDeleteFailed
 	OpenCodeHomeNotDataDir
 	OpenCodeBadSessionID
+	AgyHomeNotDataDir
+	AgyBadSessionID
 
 	// The command line.
 	CLIDescription
@@ -222,6 +224,7 @@ const (
 	CLIDirectory
 	CLICodexHome
 	CLIClaudeHome
+	CLIAgyHome
 	CLIOpenCodeHome
 	CLIPiHome
 	CLIVersion
